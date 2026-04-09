@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>რესტორანი "ელეგანტი" - მაგიდის ჯავშანი</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0a0a0a;
+            --text-color: #f0f0f0;
+            --accent-color: #d4af37;
+            --accent-hover: #b08d2b;
+            --free-color: #2e7d32;
+            --reserved-color: #c62828;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --blur: 10px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Noto Sans Georgian', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Hero Section */
+        header {
+            position: relative;
+            height: 60vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.8)), url('file:///C:/Users/Fiona%20&%20Shrek/.gemini/antigravity/brain/7707d0ba-5423-4c49-a3fd-608ac5dffb77/restaurant_hero_1775700487665.png') center/cover;
+        }
+
+        .hero-content h1 {
+            font-size: 4rem;
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            animation: fadeInDown 1s ease;
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto;
+            color: #ddd;
+            animation: fadeInUp 1s ease 0.5s both;
+        }
+
+        /* Admin Trigger */
+        .admin-trigger {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #aaa;
+            padding: 8px 16px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+        
+        .admin-trigger:hover {
+            color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        /* Main Content */
+        main {
+            padding: 4rem 2rem;
+            flex-grow: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            color: var(--accent-color);
+        }
+
+        /* Tables Grid */
+        .tables-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .table-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(var(--blur));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .table-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 4px;
+        }
+
+        .table-card.free::before { background: var(--free-color); }
+        .table-card.reserved::before { background: var(--reserved-color); }
+
+        .table-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+        }
+
+        .table-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .table-status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .free .table-status { background: rgba(46, 125, 50, 0.2); color: #81c784; }
+        .reserved .table-status { background: rgba(198, 40, 40, 0.2); color: #e57373; }
+
+        /* Admin Info */
+        .admin-info {
+            display: none;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.95rem;
+            text-align: left;
+        }
+
+        body.admin-mode .reserved .admin-info {
+            display: block;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .admin-info p { margin-bottom: 5px; color: #ddd;}
+        .admin-info span { color: var(--accent-color); font-weight: 600;}
+
+        .free-btn {
+            background: var(--accent-color);
+            color: #000;
+            border: none;
+            padding: 10px 15px;
+            width: 100%;
+            border-radius: 4px;
+            margin-top: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .free-btn:hover { background: var(--accent-hover); }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            z-index: 100;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal {
+            background: #151515;
+            border: 1px solid var(--accent-color);
+            padding: 2.5rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            transform: translateY(20px);
+            transition: transform 0.3s;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .modal h2 {
+            color: var(--accent-color);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px; right: 15px;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .close-modal:hover { color: var(--accent-color); }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ccc;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 4px;
+            color: #fff;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 8px rgba(212, 175, 55, 0.2);
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: var(--accent-color);
+            color: #000;
+            border: none;
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+
+        .submit-btn:hover { 
+            background: var(--accent-hover); 
+            transform: translateY(-2px);
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            color: #666;
+            margin-top: auto;
+        }
+        
+        @media (max-width: 600px) {
+            .hero-content h1 { font-size: 2.5rem; }
+            .hero-content p { font-size: 1rem; padding: 0 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <button class="admin-trigger" onclick="loginAdmin()">მფლობელის შესვლა</button>
+        <div class="hero-content">
+            <h1>რესტორანი ელეგანტი</h1>
+            <p>დაჯავშნეთ თქვენი საყვარელი მაგიდა და გაატარეთ დაუვიწყარი საღამო ჩვენთან ერთად.</p>
+        </div>
+    </header>
+
+    <main>
+        <h2 class="section-title">მაგიდების ჯავშანი</h2>
+        <div class="tables-grid" id="tablesGrid">
+            <!-- Tables will be generated by JS -->
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 რესტორანი ელეგანტი. ყველა უფლება დაცულია.</p>
+    </footer>
+
+    <!-- Reservation Modal -->
+    <div class="modal-overlay" id="reserveModal">
+        <div class="modal">
+            <button class="close-modal" onclick="closeModal()">×</button>
+            <h2 id="modalTitle">მაგიდის დაჯავშნა</h2>
+            <div class="form-group">
+                <label>სახელი და გვარი</label>
+                <input type="text" id="resName" placeholder="მაგ. გიორგი მაისურაძე" required>
+            </div>
+            <div class="form-group">
+                <label>ტელეფონის ნომერი</label>
+                <input type="tel" id="resPhone" placeholder="მაგ. 599 12 34 56" required>
+            </div>
+            <input type="hidden" id="resTableId">
+            <button class="submit-btn" onclick="submitReservation()">დაჯავშნა</button>
+        </div>
+    </div>
+
+    <!-- Script -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getDatabase, ref, onValue, set, update } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+
+        // TODO: შეცვალეთ ეს Firebase-ის მონაცემებით, რათა სხვა მოწყობილობებიდანაც იმუშაოს!
+        // ინსტრუქცია: შედით console.firebase.google.com -> Create Project -> Add Web App
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:abcdefgh"
+        };
+
+        const TOTAL_TABLES = 12;
+        let tables = [];
+        let isFirebaseActive = false;
+        let database, tablesRef;
+        const modal = document.getElementById('reserveModal');
+
+        // === 1. GLOBAL FUNCTIONS === //
+        
+        function saveLocalTables() {
+            if (!isFirebaseActive) {
+                localStorage.setItem('restaurantTables', JSON.stringify(tables));
+            }
+        }
+
+        window.renderTables = function() {
+            const grid = document.getElementById('tablesGrid');
+            grid.innerHTML = '';
+            
+            tables.forEach(table => {
+                const card = document.createElement('div');
+                card.className = `table-card ${table.status}`;
+                
+                let statusText = table.status === 'free' ? 'თავისუფალია' : 'დაჯავშნილია';
+
+                let adminInfoCode = '';
+                if (table.status === 'reserved') {
+                    adminInfoCode = `
+                        <div class="admin-info">
+                            <p><span>სახელი:</span> ${table.name}</p>
+                            <p><span>ტელეფონი:</span> ${table.phone}</p>
+                            <button class="free-btn" onclick="event.stopPropagation(); window.freeTable(${table.id})">გათავისუფლება</button>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="table-number">მაგიდა ${table.id}</div>
+                    <div class="table-status">${statusText}</div>
+                    ${adminInfoCode}
+                `;
+
+                card.onclick = () => {
+                    if (table.status === 'free') {
+                        window.openReserveModal(table.id);
+                    }
+                };
+
+                grid.appendChild(card);
+            });
+        }
+
+        window.submitReservation = function() {
+            const id = parseInt(document.getElementById('resTableId').value);
+            const name = document.getElementById('resName').value.trim();
+            const phone = document.getElementById('resPhone').value.trim();
+
+            if (!name || !phone) {
+                alert('გთხოვთ შეავსოთ ყველა ველი.');
+                return;
+            }
+
+            if (isFirebaseActive) {
+                update(ref(database, 'tables/' + id), {
+                    status: 'reserved',
+                    name: name,
+                    phone: phone
+                }).then(() => {
+                    window.closeModal();
+                });
+            } else {
+                const tableIndex = tables.findIndex(t => t.id === id);
+                if (tableIndex !== -1) {
+                    tables[tableIndex].status = 'reserved';
+                    tables[tableIndex].name = name;
+                    tables[tableIndex].phone = phone;
+                    saveLocalTables();
+                    window.renderTables();
+                    window.closeModal();
+                }
+            }
+        }
+
+        window.loginAdmin = function() {
+            if (document.body.classList.contains('admin-mode')) {
+                document.body.classList.remove('admin-mode');
+                document.querySelector('.admin-trigger').innerText = 'მფლობელის შესვლა';
+                return;
+            }
+
+            const pass = prompt('შეიყვანეთ მფლობელის პაროლი:');
+            if (pass === 'Buba2006') {
+                document.body.classList.add('admin-mode');
+                document.querySelector('.admin-trigger').innerText = 'გამოსვლა (Owner Mode)';
+            } else if (pass !== null) {
+                alert('არასწორი პაროლი!');
+            }
+        }
+
+        window.freeTable = function(id) {
+            const confirmFree = confirm('ნამდვილად გსურთ მაგიდის გათავისუფლება?');
+            if (confirmFree) {
+                if (isFirebaseActive) {
+                    update(ref(database, 'tables/' + id), {
+                        status: 'free',
+                        name: '',
+                        phone: ''
+                    });
+                } else {
+                    const tableIndex = tables.findIndex(t => t.id === id);
+                    if (tableIndex !== -1) {
+                        tables[tableIndex].status = 'free';
+                        tables[tableIndex].name = '';
+                        tables[tableIndex].phone = '';
+                        saveLocalTables();
+                        window.renderTables();
+                    }
+                }
+            }
+        }
+
+        window.openReserveModal = function(id) {
+            document.getElementById('resTableId').value = id;
+            document.getElementById('modalTitle').innerText = `მაგიდა ${id} - დაჯავშნა`;
+            document.getElementById('resName').value = '';
+            document.getElementById('resPhone').value = '';
+            modal.classList.add('active');
+        }
+
+        window.closeModal = function() {
+            modal.classList.remove('active');
+        }
+
+        // === 2. INITIALIZATION === //
+
+        if (firebaseConfig.apiKey !== "YOUR_API_KEY") {
+            try {
+                const app = initializeApp(firebaseConfig);
+                database = getDatabase(app);
+                tablesRef = ref(database, 'tables');
+                isFirebaseActive = true;
+                console.log("Firebase გააქტიურებულია!");
+            } catch(e) {
+                console.error("Firebase Error: ", e);
+            }
+        }
+
+        if (!isFirebaseActive) {
+            console.log("ვიყენებთ ბრაუზერის ლოკალურ მეხსიერებას");
+            tables = JSON.parse(localStorage.getItem('restaurantTables')) || [];
+            if (tables.length === 0) {
+                for (let i = 1; i <= TOTAL_TABLES; i++) {
+                    tables.push({ id: i, status: 'free', name: '', phone: '' });
+                }
+                saveLocalTables();
+            }
+            window.renderTables();
+        } else {
+            onValue(tablesRef, (snapshot) => {
+                const data = snapshot.val();
+                if (!data) {
+                    const initialData = {};
+                    for (let i = 1; i <= TOTAL_TABLES; i++) {
+                        initialData[i] = { id: i, status: 'free', name: '', phone: '' };
+                    }
+                    set(tablesRef, initialData);
+                    tables = Object.values(initialData);
+                } else {
+                    tables = Object.values(data);
+                }
+                window.renderTables();
+            });
+        }
+    </script>
+
+</body>
+</html>
