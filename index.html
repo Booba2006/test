@@ -354,13 +354,14 @@
         // TODO: შეცვალეთ ეს Firebase-ის მონაცემებით, რათა სხვა მოწყობილობებიდანაც იმუშაოს!
         // ინსტრუქცია: შედით console.firebase.google.com -> Create Project -> Add Web App
         const firebaseConfig = {
-            apiKey: "YOUR_API_KEY",
-            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-            databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-            projectId: "YOUR_PROJECT_ID",
-            storageBucket: "YOUR_PROJECT_ID.appspot.com",
-            messagingSenderId: "123456789",
-            appId: "1:123456789:web:abcdefgh"
+            apiKey: "AIzaSyB_lo_hGlU0AN3Eq8D6KFUm8uRpBHkFeoE",
+            authDomain: "restaurant-elegant.firebaseapp.com",
+            databaseURL: "https://restaurant-elegant-default-rtdb.firebaseio.com",
+            projectId: "restaurant-elegant",
+            storageBucket: "restaurant-elegant.firebasestorage.app",
+            messagingSenderId: "550161113051",
+            appId: "1:550161113051:web:a268cc62570555cf2151fe",
+            measurementId: "G-WTS4YVPGRZ"
         };
 
         const TOTAL_TABLES = 12;
@@ -520,19 +521,28 @@
             }
             window.renderTables();
         } else {
+            // Placeholder render სანამ Firebase ჩაიტვირთება
+            tables = JSON.parse(localStorage.getItem('restaurantTables')) || [];
+            if (tables.length === 0) {
+                for (let i = 1; i <= TOTAL_TABLES; i++) {
+                    tables.push({ id: i, status: 'free', name: '', phone: '' });
+                }
+            }
+            window.renderTables();
+
             onValue(tablesRef, (snapshot) => {
                 const data = snapshot.val();
                 if (!data) {
                     const initialData = {};
-                    for (let i = 1; i <= TOTAL_TABLES; i++) {
-                        initialData[i] = { id: i, status: 'free', name: '', phone: '' };
-                    }
-                    set(tablesRef, initialData);
-                    tables = Object.values(initialData);
+                    tables.forEach(t => { initialData[t.id] = t; });
+                    set(tablesRef, initialData).catch(e => console.error(e));
                 } else {
                     tables = Object.values(data);
                 }
                 window.renderTables();
+            }, (error) => {
+                console.error("Firebase Error: ", error);
+                alert("ბაზა ჯერ არ არის შექმნილი! მიჰყევით ინსტრუქციის ბოლო ნაბიჯს: Realtime Database -> Create Database -> Start in test mode.");
             });
         }
     </script>
